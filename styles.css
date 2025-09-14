@@ -1,0 +1,319 @@
+/* =============================
+   styles.css — consolidated with ranking fix + themes + mosaic glass
+   ============================= */
+
+/* Base layout */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Noto Sans, Arial, "Apple Color Emoji", "Segoe UI Emoji"; background:#fff; color:#111; }
+#app { display: grid; grid-template-rows: auto 1fr; min-height: 100vh; }
+
+/* HUD */
+.hud { position: sticky; top: 0; background: rgba(255,255,255,0.8); backdrop-filter: saturate(120%) blur(6px); border-bottom: 1px solid #eee; z-index: 10; }
+.scoreboard { display: flex; gap: 12px; align-items: center; padding: 10px 14px; font-variant-numeric: tabular-nums; }
+.hi { color: #999; margin-right: 2px; }
+
+/* Canvas fits nicely */
+main { position: relative; display: grid; place-items: center; padding: 24px; }
+#game { width: min(1000px, 92vw); height: 300px; border-radius: 16px; display:block; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05); }
+#game:focus { outline: none; }
+
+/* BG effects canvas, clipped by cabinet radius */
+#bgFX { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; border-radius: 24px; }
+
+/* Cabinet wrapper */
+.game-frame {
+  width: min(1000px, 92vw);
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.75));
+  box-shadow: 0 24px 60px rgba(0,0,0,0.20),
+              inset 0 1px 0 rgba(255,255,255,0.9),
+              inset 0 -2px 10px rgba(0,0,0,0.05);
+  padding: 16px;
+  border: 1px solid rgba(0,0,0,0.06);
+}
+
+/* =============================
+   SINGLE OVERLAY SYSTEM
+   ============================= */
+.overlay {
+  position: fixed; inset: 0;
+  display: none; /* default hidden to avoid flash */
+  align-items: center; justify-content: center;
+  background: rgba(0,0,0,0.45); backdrop-filter: blur(3px);
+  z-index: 9999;
+  visibility: hidden; /* extra guard vs. flash of old UI */
+}
+.overlay.show { display: flex; visibility: visible; }
+
+/* Default modal card (used for start / gameover / final) */
+.modal-card {
+  background: #fff; color:#111; border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+  width: min(680px, 92vw); min-height: 160px; padding: 20px; display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center;
+}
+.modal-card h1, .modal-card h2 { margin: 0; font-weight: 800; letter-spacing: 0.2px; }
+.modal-card p { margin: 0; opacity: 0.9; }
+.row { display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.btn { cursor: pointer; border: 1px solid #d9dee6; background: #f8f9fb; padding: 8px 14px; border-radius: 8px; }
+.btn-primary { background: #4a90e2; border-color: #4a90e2; color:#fff; }
+.btn-success { background: #10b981; border-color: #10b981; color:#fff; }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* =============================
+   QUIZ MODE — mosaic "glass" card using backdrop-filter
+   ============================= */
+.overlay[data-mode="quiz"] .modal-card {
+  position: relative;
+  background-color: transparent;              /* no tint; show real game colors */
+  backdrop-filter: blur(6px) saturate(120%);  /* mosaic glass feel */
+  -webkit-backdrop-filter: blur(6px) saturate(120%);
+  image-rendering: pixelated;
+  width: min(680px, 92vw);
+  height: min(420px, 70vh);
+  display: flex; flex-direction: column; align-items: center;
+  padding-top: 100px; /* space for sprite text */
+  padding-inline: 24px;
+  box-shadow: none; border: none;
+}
+
+/* Sprite image is provided by theme — keep size/position consistent */
+.overlay[data-mode="quiz"] .modal-card {
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+
+/* Per-theme sprite backgrounds */
+.overlay[data-mode="quiz"][data-theme="plant"] .modal-card { background-image: url('./question_box/plant_box.png'); }
+.overlay[data-mode="quiz"][data-theme="rose"]  .modal-card { background-image: url('./question_box/rose_box.png'); }
+.overlay[data-mode="quiz"][data-theme="trees"] .modal-card { background-image: url('./question_box/trees_box.png'); }
+.overlay[data-mode="quiz"][data-theme="fire"] .modal-card { background-image: url('./question_box/fire_box.png'); }
+
+overlay[data-mode="quiz"][data-theme="trees"] .modal-card {
+  /* grow the card so the fire_box can render larger */
+  width:  min(820px, 98vw);   /* tweak wider/narrower */
+  height: min(560px, 84vh);   /* tweak taller/shorter */
+
+  /* push the content down so the top of the PNG shows cleanly */
+  padding-top: 200px;         /* base was 100px; increase if needed */
+
+  /* let the image fill more of the card’s area */
+  background-size: 96% auto;  /* try 95–100% */
+}
+
+/* Move the input box down a bit for Q4 specifically */
+.overlay[data-mode="quiz"][data-theme="trees"] #quizInput {
+  margin-top: 20px;           /* try 24–32px if you want more space */
+}
+
+
+
+
+
+
+/* Make TREES theme bigger */
+.overlay[data-mode="quiz"][data-theme="trees"] .modal-card {
+  width:  min(800px, 96vw);
+  height: min(520px, 80vh);
+}
+@media (max-width: 500px) {
+  .overlay[data-mode="quiz"][data-theme="trees"] .modal-card {
+    width:  min(94vw, 540px);
+    height: min(64vh, 520px);
+  }
+}
+
+.overlay[data-mode="quiz"][data-theme="fire"] .modal-card {
+  width:  min(800px, 96vw);
+  height: min(520px, 80vh);
+}
+@media (max-width: 500px) {
+  .overlay[data-mode="quiz"][data-theme="fire"] .modal-card {
+    width:  min(94vw, 540px);
+    height: min(64vh, 520px);
+  }
+}
+/* Q4 (fire) — make the sprite bigger */
+.overlay[data-mode="quiz"][data-theme="fire"] .modal-card {
+  /* grow the card so the fire_box can render larger */
+  width:  min(820px, 98vw);   /* tweak wider/narrower */
+  height: min(560px, 84vh);   /* tweak taller/shorter */
+
+  /* push the content down so the top of the PNG shows cleanly */
+  padding-top: 200px;         /* base was 100px; increase if needed */
+
+  /* let the image fill more of the card’s area */
+  background-size: 96% auto;  /* try 95–100% */
+}
+
+/* Move the input box down a bit for Q4 specifically */
+.overlay[data-mode="quiz"][data-theme="fire"] #quizInput {
+  margin-top: 20px;           /* try 24–32px if you want more space */
+}
+
+
+/* quiz body content */
+.quiz-body {
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100% - 170px);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 auto;
+  align-items: center; /* center children horizontally */
+}
+
+/* quiz actions pinned at bottom */
+.quiz-actions {
+  position: absolute; left: 0; right: 0; bottom: 16px;
+  display: flex; justify-content: center; align-items: center; gap: 12px;
+}
+
+/* Hide unused prompt box */
+#quizPrompt { display: none !important; }
+#quizInput { background:#fff; color:#222; border:1px solid #cfd3d8; border-radius: 6px; padding: 10px 12px; width: 220px; text-align: center; margin: 0 auto; display: block; }
+#quizSend { flex:none; }
+
+/* Reply bubble */
+#quizReply { 
+  background: rgba(255,255,255,0.85);
+  color: #333; border: 1px solid #e3e6ea; border-radius: 6px;
+  padding: 6px 10px; margin: 8px auto 0; font-size: 14px;
+  min-height: 0; max-width: 520px; text-align: center; display: none;
+}
+#quizReply:not(:empty) { display: block; }
+
+/* Close button */
+#quizClose { position: absolute; top: 10px; right: 10px; }
+
+/* =============================
+   RANKING widgets & layout
+   ============================= */
+.ranking-list { display: flex; flex-direction: column; gap: 8px; padding-right:2px; }
+.ranking-item { display:flex; align-items:center; gap:10px; padding: 8px 12px; border:2px solid #e3e6ea; border-radius: 6px; background:#fff; cursor: move; user-select:none; }
+.rank-number { background:#ef59bd; color:#fff; border-radius:50%; width:22px; height:22px; display:grid; place-items:center; font-weight:700; font-size:11px; }
+.item-text { flex:1; }
+.drag-handle { color:#999; font-size:16px; cursor:grab; }
+.ranking-item.dragging { opacity:0.6; transform: rotate(1deg); }
+
+/* Stable flow: list lives below sprite, not absolutely positioned */
+.overlay[data-mode="quiz"].ranking { align-items: flex-start; padding-top: 8vh; overflow: auto; padding-bottom: 10vh; }
+.overlay[data-mode="quiz"].ranking .modal-card { margin-bottom: 12px; }
+.ranking-below { position: static; width: min(560px, 90vw); margin: -6px auto 0; display: flex; flex-direction: column; gap: 10px; z-index: 1; }
+.ranking-actions { display: flex; justify-content: center; align-items: center; gap: 12px; }
+
+/* =============================
+   GIFT MODE
+   ============================= */
+.overlay[data-mode="gift"] { background: rgba(0,0,0,0.75); }
+.overlay[data-mode="gift"] .modal-card { background: transparent; box-shadow:none; border:none; padding:0; }
+#giftImg { display:block; max-width: min(70vw, 70vh); width: 100%; height: auto; margin: 0 auto; }
+
+/* Final prize */
+.final-actions { display:flex; gap:10px; }
+
+/* Accessibility */
+.overlay button:focus, .overlay input:focus { outline: none; box-shadow: 0 0 0 2px rgba(74,144,226,0.35); }
+
+.hidden { display: none !important; }
+
+/* ======= AESTHETIC UPGRADE: pixel HUD, cabinet, sparkles ======= */
+@font-face {
+  font-family: "PressStart";
+  font-style: normal; font-weight: 400;
+  src: local("Press Start 2P"), url(https://fonts.gstatic.com/s/pressstart2p/v15/e3t4euO8T-267oIAQAu6jDQyK3nVivM.woff2) format("woff2");
+  font-display: swap;
+}
+
+/* page backdrop */
+body {
+  background:
+    radial-gradient(1200px 600px at 50% -10%, #d4a5c7 0%, transparent 60%) no-repeat,
+    linear-gradient(180deg, #e6c5d9 0%, #d4b8a3 50%, #a8c4e6 100%);
+}
+
+/* pixel HUD */
+.hud { backdrop-filter: saturate(120%) blur(6px); border-bottom: 1px solid #eee; font-family: "PressStart", ui-sans-serif, system-ui; font-size: 11px; letter-spacing: 0.5px; }
+.scoreboard span { background: rgba(255,255,255,0.7); padding: 6px 8px; border-radius: 999px; }
+.scoreboard .hi { color:#777; background: transparent; padding: 0; }
+/* =============================
+   TWEAKS: Q2 spacing + Q3 input offset
+   ============================= */
+/* Q2 (rose) — move the ranking list farther down so the top of the sprite shows */
+.overlay[data-mode="quiz"].ranking[data-theme="rose"] .modal-card { margin-bottom: 24px; }
+.overlay[data-mode="quiz"].ranking[data-theme="rose"] .ranking-below { margin-top: 8px; }
+
+/* Q3 (trees) — drop the input a bit */
+.overlay[data-mode="quiz"][data-theme="trees"] #quizInput { margin-top: 16px; }
+
+
+/* =============================
+   EXTRA TWEAKS: push Q2 options ~100px lower + ensure enough sprite height
+   ============================= */
+/* Ensure the rose sprite box has enough height */
+.overlay[data-mode="quiz"][data-theme="rose"] .modal-card { height: min(520px, 80vh); }
+/* Push the list well below the sprite (~100px) */
+.overlay[data-mode="quiz"].ranking[data-theme="rose"] .modal-card { margin-bottom: 500px; }
+.overlay[data-mode="quiz"].ranking[data-theme="rose"] .ranking-below { margin-top: 0; }
+
+/* Title Image */
+.title-container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;  /* Align to bottom so it can overlap */
+  padding: 20px 0 0 0;    /* Remove bottom padding */
+  background: transparent;
+  position: relative;
+  z-index: 5;             /* Above game but below overlays */
+  margin-bottom: -60px;   /* Negative margin to overlap game screen */
+}
+
+.title-image {
+  max-width: 600px;       /* Increased from 400px */
+  width: 95%;             /* Increased from 90% */
+  height: auto;
+  object-fit: contain;
+  transform: translateY(20px); /* Push down slightly for better overlap */
+}
+
+/* Hide title when overlays are open */
+.overlay.show ~ .title-container,
+.overlay.show .title-container {
+  display: none;
+}
+
+/* Game Start Button */
+.game-start-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: #4a90e2;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 24px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+  transition: all 0.2s ease;
+  z-index: 15;
+}
+
+.game-start-btn:hover {
+  background: #357abd;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(74, 144, 226, 0.4);
+}
+
+.game-start-btn:active {
+  transform: translateY(0);
+}
+
+/* Hide start button when game is running or overlays are open */
+.overlay.show ~ .game-start-btn,
+.overlay.show .game-start-btn {
+  display: none;
+}

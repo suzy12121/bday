@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Keira's Birthday Game yayyy</title>
+    <link rel="stylesheet" href="./styles.css?v=single-overlay-5" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- HUD -->
+      <header class="hud" role="banner">
+        <div class="scoreboard">
+          <span class="hi">HI</span>
+          <span id="hiscore">00000</span>
+          <span id="score">00000</span>
+          <span id="lives" style="margin-left:12px;">LIVES: 18</span>
+        </div>
+      </header>
+      <!-- Title Image -->
+      <div class="title-container">
+        <img src="./title.png" alt="Game Title" class="title-image" />
+      </div>
+      <!-- Title Image -->
+      
+
+      <!-- Canvas container -->
+      <!-- Canvas container -->
+      <main role="main">
+        <!-- FX canvas sits behind the game -->
+        <canvas id="bgFX" aria-hidden="true"></canvas>
+      
+        <!-- Game cabinet -->
+        <div class="game-frame">
+          <canvas
+            id="game"
+            width="800"
+            height="300"
+            tabindex="0"
+            aria-label="Friend Runner Game"
+            role="img"
+          ></canvas>
+        </div>
+        
+        <!-- Start Button -->
+        <button id="gameStartBtn" class="game-start-btn">Start</button>
+      
+        <!-- SINGLE OVERLAY -->
+        <div id="overlay" class="overlay" aria-hidden="true" data-mode="hidden">
+          <div id="overlay-card" class="modal-card" role="dialog" aria-modal="true"></div>
+        </div>
+      </main>
+      
+    </div>
+
+    <script src="./game.js" defer></script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+    </script>
+
+    <noscript>This game requires JavaScript to run.</noscript>
+  </body>
+</html>
